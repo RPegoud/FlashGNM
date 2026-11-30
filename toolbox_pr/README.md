@@ -7,7 +7,7 @@ toolbox as an optional backend: `perform_sweep(..., backend="flash")`.
 
 - `flash-backend.patch`: the change, as a unified diff against `e3b64d5`.
 - `files/`: the new and changed files, at their paths in the toolbox, for reading.
-- `PR.md`: the pull request description.
+- `PR.md`: the pull request description, as sent upstream as EdwardJamesYoung/GenerativeNetworkModels#29.
 - `modal_check.py`: runs the PR's tests and benchmark on a Modal GPU.
 
 ## Opening the pull request
