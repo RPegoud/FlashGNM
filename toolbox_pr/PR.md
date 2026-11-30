@@ -87,7 +87,7 @@ GNM_RUN_SLOW=1 pytest tests/test_flash_kernel.py -v -k toolbox         # vs Gene
 - **Edges:** they are always new and off-diagonal, and networks can be grown to
   completion.
 - **Overflow:** with γ = −20, weights are clamped as in the toolbox and counted.
-- **Distribution (slow test):** 300 networks grown by `GenerativeNetworkModel` and 300 by
+- **Distribution (slow test):** checks that 300 networks grown by `GenerativeNetworkModel` and 300 by
   the kernel, on the default distance matrix with 400 edges, have the same distributions
   of max degree, degree spread, mean clustering, mean edge length and isolated nodes
   (two-sample KS).
