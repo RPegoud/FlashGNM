@@ -8,6 +8,13 @@ experiments = perform_sweep(sweep_config, binary_evaluations=..., real_binary_ma
                             backend="flash")   # "auto": flash where supported, torch elsewhere
 ```
 
+## In 71 seconds
+
+<!-- VIDEO: drag presentation/output/maintainer.mp4 onto this line in the GitHub editor -->
+
+The video shows one step of the current algorithm, then the same draw split into a row
+and a column within it, then one step of the kernel, then the benchmark at n = 1000.
+
 ## What it does
 
 For binary models with `MatchingIndex(divisor="mean")` and power-law distance and
@@ -19,7 +26,7 @@ and the same clamping of overflowing weights. Each step costs O(n) instead of O(
 - **Incremental updates:** adding edge {i, j} changes only rows and columns i and j of A,
   AᵀA, the degrees and P.
 - **One GPU program per simulation:** it runs all steps of that simulation, and P is never
-  stored, so the state is 3 bytes per node pair.
+  stored, so the state is 3 bytes per node pair (1 byte for A and 2 bytes for C).
 
 Simulations in one launch can have different (η, γ), so a whole grid fills the GPU.
 `perform_sweep` packs all supported configurations into large launches and returns the
@@ -94,5 +101,3 @@ slow test in Triton's CPU interpreter.
 
 Unrelated to this PR: on master, the four tests in `tests/test_experiment_saving.py` fail
 with `IndexError: list index out of range`, with or without this change.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)

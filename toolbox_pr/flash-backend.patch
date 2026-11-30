@@ -1,6 +1,6 @@
-diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fast/__init__.py work/src/gnm/fast/__init__.py
+diff -ruN -x __pycache__ upstream_e3b/src/gnm/fast/__init__.py e3b_work/src/gnm/fast/__init__.py
 --- a/src/gnm/fast/__init__.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/gnm/fast/__init__.py	2026-11-25 09:59:17.230302011 +0000
++++ b/src/gnm/fast/__init__.py	2026-11-30 15:00:30.769460010 +0000
 @@ -0,0 +1,33 @@
 +r"""Flash backend: a fused GPU kernel for binary GNMs with O(n) work per step.
 +
@@ -35,9 +35,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fast/__init__.py work/src/gnm/fa
 +    "run_flash",
 +    "adjacency_snapshots_from_edges",
 +]
-diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fast/kernel.py work/src/gnm/fast/kernel.py
+diff -ruN -x __pycache__ upstream_e3b/src/gnm/fast/kernel.py e3b_work/src/gnm/fast/kernel.py
 --- a/src/gnm/fast/kernel.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/gnm/fast/kernel.py	2026-11-25 09:58:19.733993012 +0000
++++ b/src/gnm/fast/kernel.py	2026-11-30 15:00:30.771075385 +0000
 @@ -0,0 +1,434 @@
 +# type: ignore  (Triton kernels are not jaxtyped)
 +r"""Fused Triton kernel for the binary GNM: matching index (mean divisor), power-law
@@ -473,9 +473,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fast/kernel.py work/src/gnm/fast
 +    def state(self) -> dict[str, torch.Tensor]:
 +        """The internal state, for tests: A, C = A^T A, degrees and row sums of P."""
 +        return {"A": self.A, "C": self.C, "deg": self.deg, "r": self.R}
-diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fast/runner.py work/src/gnm/fast/runner.py
+diff -ruN -x __pycache__ upstream_e3b/src/gnm/fast/runner.py e3b_work/src/gnm/fast/runner.py
 --- a/src/gnm/fast/runner.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/gnm/fast/runner.py	2026-11-25 10:23:29.428618917 +0000
++++ b/src/gnm/fast/runner.py	2026-11-30 15:00:30.771620093 +0000
 @@ -0,0 +1,335 @@
 +r"""Run many [`RunConfig`][gnm.fitting.RunConfig]s on the flash kernel at once.
 +
@@ -812,9 +812,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fast/runner.py work/src/gnm/fast
 +        A[s, j, i] = 1.0
 +        out[t] = A
 +    return out
-diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fitting/sweep.py work/src/gnm/fitting/sweep.py
---- a/src/gnm/fitting/sweep.py	2026-11-25 08:59:10.253394670 +0000
-+++ b/src/gnm/fitting/sweep.py	2026-11-25 10:00:21.717732013 +0000
+diff -ruN -x __pycache__ upstream_e3b/src/gnm/fitting/sweep.py e3b_work/src/gnm/fitting/sweep.py
+--- a/src/gnm/fitting/sweep.py	2026-11-26 14:44:47.000000000 +0000
++++ b/src/gnm/fitting/sweep.py	2026-11-30 15:00:30.772314885 +0000
 @@ -48,6 +48,50 @@
  
  DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -1010,9 +1010,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/src/gnm/fitting/sweep.py work/src/gnm/fi
          run_results, run_times = perform_grid_sweep()
  
      if verbose:
-diff -ruN -x __pycache__ -x '*.pyc' gnm/tests/test_flash_kernel.py work/tests/test_flash_kernel.py
+diff -ruN -x __pycache__ upstream_e3b/tests/test_flash_kernel.py e3b_work/tests/test_flash_kernel.py
 --- a/tests/test_flash_kernel.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/tests/test_flash_kernel.py	2026-11-25 10:30:13.534237007 +0000
++++ b/tests/test_flash_kernel.py	2026-11-30 15:00:30.772540051 +0000
 @@ -0,0 +1,345 @@
 +"""Correctness of the flash kernel (gnm.fast.FlashGNM) against the toolbox's own maths.
 +
@@ -1359,9 +1359,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/tests/test_flash_kernel.py work/tests/te
 +    for name in ref:
 +        p = ks_2samp(ref[name].cpu().numpy(), new[name].cpu().numpy()).pvalue
 +        assert p > 1e-3, f"{name}: KS p = {p:.2e} (toolbox vs flash)"
-diff -ruN -x __pycache__ -x '*.pyc' gnm/tests/test_flash_sweep.py work/tests/test_flash_sweep.py
+diff -ruN -x __pycache__ upstream_e3b/tests/test_flash_sweep.py e3b_work/tests/test_flash_sweep.py
 --- a/tests/test_flash_sweep.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/tests/test_flash_sweep.py	2026-11-25 10:33:21.131447010 +0000
++++ b/tests/test_flash_sweep.py	2026-11-30 15:00:30.772571343 +0000
 @@ -0,0 +1,180 @@
 +"""perform_sweep / perform_run with backend="flash" or "auto" (gnm.fast.run_flash).
 +
@@ -1543,9 +1543,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/tests/test_flash_sweep.py work/tests/tes
 +def test_bayesian_with_flash_raises():
 +    with pytest.raises(NotImplementedError):
 +        sweep(sweep_config(), "flash", method="bayesian")
-diff -ruN -x __pycache__ -x '*.pyc' gnm/docs/api-reference/fast.md work/docs/api-reference/fast.md
+diff -ruN -x __pycache__ upstream_e3b/docs/api-reference/fast.md e3b_work/docs/api-reference/fast.md
 --- a/docs/api-reference/fast.md	1970-01-01 00:00:00.000000000 +0000
-+++ b/docs/api-reference/fast.md	2026-11-25 11:09:36.638663003 +0000
++++ b/docs/api-reference/fast.md	2026-11-30 15:00:30.772645843 +0000
 @@ -0,0 +1,29 @@
 +# gnm.fast
 +
@@ -1576,9 +1576,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/docs/api-reference/fast.md work/docs/api
 +## Utilities
 +
 +::: gnm.fast.adjacency_snapshots_from_edges
-diff -ruN -x __pycache__ -x '*.pyc' gnm/docs/user-guide/flash-backend.md work/docs/user-guide/flash-backend.md
+diff -ruN -x __pycache__ upstream_e3b/docs/user-guide/flash-backend.md e3b_work/docs/user-guide/flash-backend.md
 --- a/docs/user-guide/flash-backend.md	1970-01-01 00:00:00.000000000 +0000
-+++ b/docs/user-guide/flash-backend.md	2026-11-25 11:09:32.443663001 +0000
++++ b/docs/user-guide/flash-backend.md	2026-11-30 15:00:30.772779801 +0000
 @@ -0,0 +1,120 @@
 +# Flash backend (GPU)
 +
@@ -1700,51 +1700,9 @@ diff -ruN -x __pycache__ -x '*.pyc' gnm/docs/user-guide/flash-backend.md work/do
 +
 +Without a GPU, `TRITON_INTERPRET=1 pytest tests/test_flash_*.py` runs the same tests in
 +Triton's CPU interpreter, slowly; the slow test is skipped there.
---- a/README.md	2026-11-25 08:59:10.195264003 +0000
-+++ b/README.md	2026-11-25 11:09:44.998663007 +0000
-@@ -37,6 +37,22 @@
- 
- See the [examples overview](docs/examples/index.md) for run instructions.
- 
-+### Fast binary sweeps on a GPU
-+
-+For binary models with the matching index and power-law terms, `backend="flash"` runs a
-+sweep with a fused GPU kernel that does O(n) work per step instead of O(n³):
-+
-+```python
-+experiments = perform_sweep(sweep_config, binary_evaluations=..., real_binary_matrices=...,
-+                            backend="flash")  # "auto": flash where supported, torch elsewhere
-+```
-+
-+It samples from the same distribution as `GenerativeNetworkModel` and returns the same
-+experiments, without per-step adjacency snapshots. On an H100 it runs ~1,850 simulations
-+per second at n = 1000 (the default backend: ~0.1). See the
-+[flash backend guide](docs/user-guide/flash-backend.md) for what it supports and how to
-+check it.
-+
- ### Package behaviour
- 
- The package validates matrix values, shapes, and types before it runs a model.
---- a/mkdocs.yml	2026-11-25 08:59:10.248303003 +0000
-+++ b/mkdocs.yml	2026-11-25 11:09:36.815295420 +0000
-@@ -45,6 +45,7 @@
-   - User Guide: 
-     - Overview: user-guide/index.md
-     - Design Philosophy: user-guide/design-philosophy.md
-+    - Flash Backend (GPU): user-guide/flash-backend.md
-   - Understanding Generative Network Models: 
-     - Overview: understanding-gnms/index.md
-     - Glossary: understanding-gnms/glossary.md
-@@ -71,5 +72,6 @@
-     - weight_criteria: api-reference/weight-criteria.md
-     - evaluation: api-reference/evaluation.md
-     - fitting: api-reference/fitting.md
-+    - fast: api-reference/fast.md
-     - defaults: api-reference/defaults.md
-     - utils: api-reference/utils.md
-diff -ruN -x __pycache__ gnm/scripts/benchmark_flash.py work/scripts/benchmark_flash.py
+diff -ruN -x __pycache__ upstream_e3b/scripts/benchmark_flash.py e3b_work/scripts/benchmark_flash.py
 --- a/scripts/benchmark_flash.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/scripts/benchmark_flash.py	2026-11-25 11:10:49.063092259 +0000
++++ b/scripts/benchmark_flash.py	2026-11-30 15:00:30.772964676 +0000
 @@ -0,0 +1,89 @@
 +"""Simulation speed: GenerativeNetworkModel (torch backend) vs gnm.fast.FlashGNM.
 +
@@ -1835,3 +1793,45 @@ diff -ruN -x __pycache__ gnm/scripts/benchmark_flash.py work/scripts/benchmark_f
 +
 +if __name__ == "__main__":
 +    main()
+--- a/README.md	2026-11-26 14:44:47.000000000 +0000
++++ b/README.md	2026-11-30 15:00:30.772814260 +0000
+@@ -37,6 +37,22 @@
+ 
+ See the [examples overview](docs/examples/index.md) for run instructions.
+ 
++### Fast binary sweeps on a GPU
++
++For binary models with the matching index and power-law terms, `backend="flash"` runs a
++sweep with a fused GPU kernel that does O(n) work per step instead of O(n³):
++
++```python
++experiments = perform_sweep(sweep_config, binary_evaluations=..., real_binary_matrices=...,
++                            backend="flash")  # "auto": flash where supported, torch elsewhere
++```
++
++It samples from the same distribution as `GenerativeNetworkModel` and returns the same
++experiments, without per-step adjacency snapshots. On an H100 it runs ~1,850 simulations
++per second at n = 1000 (the default backend: ~0.1). See the
++[flash backend guide](docs/user-guide/flash-backend.md) for what it supports and how to
++check it.
++
+ ### Package behaviour
+ 
+ The package validates matrix values, shapes, and types before it runs a model.
+--- a/mkdocs.yml	2026-11-26 14:44:47.000000000 +0000
++++ b/mkdocs.yml	2026-11-30 15:00:30.772875051 +0000
+@@ -45,6 +45,7 @@
+   - User Guide: 
+     - Overview: user-guide/index.md
+     - Design Philosophy: user-guide/design-philosophy.md
++    - Flash Backend (GPU): user-guide/flash-backend.md
+   - Understanding Generative Network Models: 
+     - Overview: understanding-gnms/index.md
+     - Glossary: understanding-gnms/glossary.md
+@@ -71,5 +72,6 @@
+     - weight_criteria: api-reference/weight-criteria.md
+     - evaluation: api-reference/evaluation.md
+     - fitting: api-reference/fitting.md
++    - fast: api-reference/fast.md
+     - defaults: api-reference/defaults.md
+     - utils: api-reference/utils.md

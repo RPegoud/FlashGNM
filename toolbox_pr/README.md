@@ -2,10 +2,10 @@
 
 A pull request for
 [EdwardJamesYoung/GenerativeNetworkModels](https://github.com/EdwardJamesYoung/GenerativeNetworkModels),
-based on upstream `056221c` (master, 2026-11-25). It adds this repository's kernel to the
+based on upstream `e3b64d5` (master, 2026-11-30). It adds this repository's kernel to the
 toolbox as an optional backend: `perform_sweep(..., backend="flash")`.
 
-- `flash-backend.patch`: the change, as a unified diff against `056221c`.
+- `flash-backend.patch`: the change, as a unified diff against `e3b64d5`.
 - `files/`: the new and changed files, at their paths in the toolbox, for reading.
 - `PR.md`: the pull request description.
 - `modal_check.py`: runs the PR's tests and benchmark on a Modal GPU.
@@ -18,7 +18,7 @@ toolbox as an optional backend: `perform_sweep(..., backend="flash")`.
 
    ```bash
    git clone https://github.com/<you>/GenerativeNetworkModels && cd GenerativeNetworkModels
-   git checkout -b flash-backend 056221c
+   git checkout -b flash-backend e3b64d5
    git apply /path/to/FlashGNM/toolbox_pr/flash-backend.patch
    git add -A && git commit -m "Add flash backend: fused GPU kernel for binary matching-index GNMs"
    git push -u origin flash-backend
